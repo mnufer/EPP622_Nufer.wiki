@@ -146,7 +146,54 @@ for BAM in *.sorted.bam; do
 			--RGPU "$SAMPLENAME"
 done
 ```
+```
+bash bwa_gatk.sh
+```
+
 Now if you do `ls` you should see all your `_sorted.RG.bam` files
+
+Now create `.bai` files from these
+```
+for file in SRR*_sorted.RG.bam
+do 
+samtools index "$file"
+done
+```
+
+### Step 4-GATK Haplotype Caller
+`cd ..` back to mnufer folder and make new directory for GATK, then link to your `sorted.RG.bam` files, and link relevant reference genome files
+```
+mkdir 4_gatk
+cd 4_gatk
+ln -s $(readlink -e ../3_bwa/*_sorted.RG.*) ./
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz 
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.gzi
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.fai . 
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.dict . 
+```
+Using the Haplotype caller, we can call variants on a sample (or multiple samples using a forloop). Create a nano file to run this command:
+```
+nano gatk.sh
+
+
+for BAM in *_sorted.RG.bam; do
+        SAMPLENAME=$(basename "$BAM" | sed 's/_sorted.RG.bam$//')
+
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I "$BAM" \
+        -O "${SAMPLENAME}_NC_052664.1.vcf" \
+        -bamout "${SAMPLENAME}_sorted_NC_052664.1.RG.realigned.bam" \
+        -L NC_052664.1
+done 
+```
+Next use `bcftools` to get the stats for each `vcf` file to see number of SNP's and Indels
+```
+spack load bcftools
+bcftools stats <filename> > <filename>.stats.txt
+
 
 ### Variant Calling Pipeline
 
