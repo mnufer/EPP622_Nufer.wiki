@@ -194,7 +194,7 @@ Next use `bcftools` to get the stats for each `vcf` file to see number of SNP's 
 spack load bcftools
 bcftools stats {filename} > {filename}.stats.txt
 ```
-Finally, secure copy files onto the desktop so they can be opened in the `genome` `local file` tab of IGV. Then use grep to see files to choose which SNP's Indels to inspect with IGV
+Finally, secure copy files onto the desktop so they can be opened in the `genome` `local file` tab of IGV. Then use grep to see files to locate SNP's/Indel positions to inspect with IGV
 ```
 scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa .
 scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.fai .
