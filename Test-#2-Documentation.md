@@ -18,7 +18,7 @@ mkdir <your_username>
 ```
 #### Run the essential steps to identify SNPs and indels against the same reference genome we used in class. This includes fastqc, trimming, read mapping, adding read groups, and calling variants per sample using GATK HaplotypeCaller.
 
-### Step 1
+### Step 1- Running Fastqc
 cd into your name directory and create a new directory
 ```
 mkdir 1_fastqc
@@ -41,6 +41,113 @@ Now if you ls you can see each dataset has its own `.html` and `.zip` file as we
 ```
 scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/mnufer/1_fastqc/\*html .
 ```
+In the same terminal, type `open` to individually open each html file to see their information, including read/sequence length, ex:
+```
+open SRR6922141_1_fastqc.html 
+```
+### Step 2- Running Skewer
+
+Go back to your ssh sphinx terminal. `cd ..` back to your personal folder `/pickett_sphinx/teaching/EPP622_2024/test2/analysis/mnufer`. Once in personal folder, make a new directory for skewer and enter it 
+```
+mkdir 2_skewer
+cd 2_skewer
+```
+
+Again, symbolic link the original files into the `2_skewer` folder:
+```
+ln -s ../../../raw_data/SRR*.fastq .
+```
+If you `ls` all four files should be in your `2_skewer` folder
+
+Next step is to run skewer on all files. In order to run skewer on all files at once you can use the forloop:
+```
+ for f in *fastq
+> do
+> BASE=$( basename $f | sed 's/.fastq//g')
+> echo $BASE
+> /sphinx_local/software/skewer/skewer \
+> -t 2 -l 95 -Q 30 \
+> -x AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG \
+> $f -o $BASE 
+> done
+```
+Then if you hit `ls` you should see `-trimmed.log` and `-trimmed.fastq` files for each dataset
+
+Now you can run `fastqc` for each of your `-trimmed.fastq` datasets
+
+Then, return back to your other `scp` terminal and open up all your `trimmed_fastqc.html` files:
+```
+scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/mnufer/2_skewer/\*html .
+```
+Then `open` each file to see trimmed data
+
+### Step 3- Burrows Wheeler Alignment
+
+Return to `ssh` terminal pwd `/pickett_sphinx/teaching/EPP622_2024/test2/analysis/mnufer`. Make a new directory in mnufer for BWA:
+```
+mkdir 3_bwa
+cd 3_bwa
+```
+The indexed genome has already been downloaded and can be found at `/pickett_sphinx/teaching/EPP622_2024/raw_data/genome`
+
+Inside `3_bwa` directiory, make a new directory for the *Solenopsis* genome, then enter it, and create a symbolic link to indexed genome for reference
+```
+mkdir solenopsis_gen_index
+cd solenopsis_gen_index
+ls -s ../../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz* .
+```
+
+Now `cd ..` back to `3_bwa` and symbolically link `trimmed.fastq` files:
+```
+ln -s ../2_skewer/*-trimmed.fastq .
+```
+Next load `bwa` and `samtools`
+```
+spack load bwa
+spack load samtools@1.15.1
+```
+Next set up nano to run a forloop to run all of the samples and to run bwa
+```
+nano bwa.sh
+
+
+
+for file in *.fastq
+do
+basename=$(echo "$file" | sed 's/-trimmed.fastq//')
+echo "$basename"
+
+
+bwa mem -t 3 solenopsis_gen_index/solenopsis_invicta_genome.fa.gz "$file" | samtools sort -@ 10 -m 4G \
+-o "$basename".sorted.bam
+done
+
+
+
+bash bwa.sh
+```
+Now extract stats for each of the data sets with `flagstat`
+```
+samtools flagstat SRR6922187_1.sorted.bam > SRR6922187_1.sorted.bam.stats
+```
+
+Now view each `sorted.stats` file using `cat` and you can see the number of reads mapped
+
+Next step is to create an index with `samtools index`, to run this with all four samples create a nano file `bwa_gatk.sh` and run them in a for loop
+```
+for BAM in *.sorted.bam; do
+	SAMPLENAME=$(basename "$BAM" | sed 's/.sorted.bam$//')
+	/pickett_shared/software/gatk-4.2.6.1/gatk AddOrReplaceReadGroups \
+			--INPUT "$BAM" \
+			--OUTPUT "${SAMPLENAME}"_sorted.RG.bam \
+			--RGSM "$SAMPLENAME" \
+			--RGLB "$SAMPLENAME" \
+			--RGPL ILLUMINA \
+			--RGPU "$SAMPLENAME"
+done
+```
+Now if you do `ls` you should see all your `_sorted.RG.bam` files
+
 ### Variant Calling Pipeline
 
 #### Step 1:
