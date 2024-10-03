@@ -192,46 +192,15 @@ done
 Next use `bcftools` to get the stats for each `vcf` file to see number of SNP's and Indels
 ```
 spack load bcftools
-bcftools stats <filename> > <filename>.stats.txt
-
-
-### Variant Calling Pipeline
-
-#### Step 1:
-#### Step 2:
-
-1. first item
-2. second item
-    * sub bullet
-3. third item
-
-* bullet list one
-+ bullet list two
-- bullet list three
-
-#### Italics
-
-* *Solenopsis invicta*
-* _Solenopsis invicta_
-
-#### Bold
-
-* **Solenopsis invicta**
-* __Solenopsis invicta__
-
-#### Combine
-
-* **_Solenopsis invicta_**
-
-### How to create a code block
-
+bcftools stats {filename} > {filename}.stats.txt
 ```
-Insert Code
+Finally, secure copy files onto the desktop so they can be opened in the `genome` `local file` tab of IGV. Then use grep to see files to choose which SNP's Indels to inspect with IGV
 ```
+scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa .
+scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.fai .
+scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/mnufer/3_bwa/SRR6922141_1_sorted.RG.bam .    
+scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/mnufer/3_bwa/SRR6922141_1_sorted.RG.bam.bai .
 
-`fastqc`
-
-For first step i used `insert program here`
-```
-code to run said program
+Example:
+ grep -v '^##' SRR6922141_1_NC_052664.1.vcf | head -n 30
 ```
