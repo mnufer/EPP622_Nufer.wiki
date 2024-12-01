@@ -51,3 +51,51 @@ done
 
 bash FU_skewer.sh
 ```
+You should get two new files for each .fg.gz file: `-trimmed.log` `-trimmed.fastqc`
+
+Then run fastqc on the trimmed files:
+```
+fastqc FU-*-trimmed.fastq
+fastqc MS-*-trimmed.fastq
+fastqc PMS_*-trimmed.fastq
+fastqc ri_*-trimmed.fastq
+fastqc TN-*-trimmed.fastq
+```
+Then secure copy to desktop in order to open and examine files:
+```
+scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/final_marissa/2_skewer/\*html .
+
+open 
+
+Go back and create a new folder for bwa, and link the reference genome and trimmed files
+```
+cd ...
+mkdir 3_bwa
+cd 3_bwa
+mkdir solenopsis_genome_index
+cd solenopsis_genome_index
+ln -s ../../raw_data/genome/solenopsis_invicta_genome.fa.gz* .
+cd ..
+ln -s ../2_skewer/*-trimmed.fastq .
+```
+Load bwa and samtools
+```
+spack load bwa
+spack load samtools@1.15.1
+```
+Next run bwa on each group of samples using a forloop, ex:
+```
+nano US.sh
+
+
+for file in US*.fastq
+do
+basename=$(echo "$file" | sed 's/-trimmed.fastq//')
+echo "$basename"
+
+bwa mem -t 10 solenopsis_genome_index/solenopsis_invicta_genome.fa.gz "$file" | samtools sort -@ 20 -m 10G \
+-o "$basename".sorted.bam
+done
+
+
+bash US.sh
