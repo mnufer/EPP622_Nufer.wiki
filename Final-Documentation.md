@@ -93,9 +93,118 @@ do
 basename=$(echo "$file" | sed 's/-trimmed.fastq//')
 echo "$basename"
 
-bwa mem -t 10 solenopsis_genome_index/solenopsis_invicta_genome.fa.gz "$file" | samtools sort -@ 20 -m 10G \
+bwa mem -t 10 solenopsis_genome_index/solenopsis_invicta_genome.fa.gz "$file" | samtools sort -@ 10 -m 10G \
 -o "$basename".sorted.bam
 done
 
 
 bash US.sh
+```
+Next use `flagstat` to get stats for each file:
+```
+nano US.samtools.sh 
+
+
+for file in US*.bam
+do samtools flagstat "$file" > "$file.stats"
+done
+
+bash US.samtools.sh
+```
+
+Now create an index with `samtools index`
+
+```
+nano US.bwa.sh
+
+for BAM in US*.sorted.bam; do
+        SAMPLENAME=$(basename "$BAM" | sed 's/.sorted.bam$//')
+        /pickett_shared/software/gatk-4.2.6.1/gatk AddOrReplaceReadGroups \
+                        --INPUT "$BAM" \
+                        --OUTPUT "${SAMPLENAME}"_sorted.RG.bam \
+                        --RGSM "$SAMPLENAME" \
+                        --RGLB "$SAMPLENAME" \
+                        --RGPL ILLUMINA \
+                        --RGPU "$SAMPLENAME"
+done
+
+bash US.bwa.sh
+```
+
+Now create `.bai` files from the `.sorted.RG.bam` files created from the last step:
+```
+nano US.bai.sh
+
+for file in US*sorted.RG.bam
+do 
+samtools index "$file"
+done
+
+bash US.bai.sh
+```
+Go back and make a new folder for GATK and symbolic link the files needed:
+```
+cd ..
+mkdir 4_gatk
+cd 4_gatk
+
+ln -s $(readlink -e ../3_bwa/*sorted.RG.*) ./
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz 
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.gzi
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.fai . 
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.dict . 
+```
+Next create a forloop to run each group of files in Haplotype caller, example:
+```
+nano US.gatk.sh
+
+for BAM in *sorted.RG.bam; do
+        SAMPLENAME=$(basename "$BAM" | sed 's/_sorted.RG.bam$//')
+
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I "$BAM" \
+        -O "${SAMPLENAME}_NC_052664.1.vcf" \
+        -bamout "${SAMPLENAME}_sorted_NC_052664.1.RG.realigned.bam" \
+        -L NC_052664.1
+done 
+
+bash US.gatk.sh
+```
+You should get files labeled as `NC_052664.1.vcf` `NC_052664.1.vcf.idx` `NC_052664.1.RG.realigned.bai` `NC_052664.1.RG.realigned.bam`
+
+Then we can use `bcftools` to get the stats for the vcf files, using a forloop for each group of files:
+```
+spack load bcftools
+
+nano US.bcf.sh
+
+for file in US*NC*vcf
+do
+bcftools stats "$file" > "$file".stats.txt
+done
+
+bash US.bcf.sh
+```
+Now make a gvcf file:
+```
+for file in US*sorted.RG.bam
+do
+
+basename=$(echo "$file" | sed 's/_sorted.RG.bam$//')
+
+  /pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I "$file" \
+        -O "${basename}.g.vcf" \
+        -ERC GVCF
+done
+Next make a new directory to combine the files:
+```
+cd ..
+mkdir 5_gatk_combine
+cd 5_gatk_combine
