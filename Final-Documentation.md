@@ -27,6 +27,7 @@ You can view the files by secure copying them into a new terminal and then openi
 scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/final_marissa/1_fastqc/\*html .
 open ri_2011-9-Qt1_fastqc.html
 ```
+
 Next go back to the final folder and make a new folder for skewer and symbolic link the files again
 ```
 cd ..
@@ -66,6 +67,7 @@ Then secure copy to desktop in order to open and examine files:
 scp mnufer@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/final_marissa/2_skewer/\*html .
 
 open 
+```
 
 Go back and create a new folder for bwa, and link the reference genome and trimmed files
 ```
@@ -203,6 +205,7 @@ basename=$(echo "$file" | sed 's/_sorted.RG.bam$//')
         -O "${basename}.g.vcf" \
         -ERC GVCF
 done
+```
 Next make a new directory to combine the files:
 ```
 cd ..
