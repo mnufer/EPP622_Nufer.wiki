@@ -21,10 +21,11 @@ cd SF.bam
 scp mnufer@login.isaac.tennessee.edu:/lustre/isaac/proj/UTK0318/raw_data_s_invicta/\*.bam .
 ls
 ```
-Once I had directory just for these files, I created a new working directory for my analysis and symbolically linked the files into it.
+Once I had directory just for these files, I created a new working directory for my analysis and symbolically linked the files into it, and concatenate files into a text file to use bcftools.
 ```
 cd ..
 mkdir 6_bcftools
 cd 6_bcftools
 ln -s ../SF.bam/*.bam .
+cat *.bam > bamfiles.txt
 ```
