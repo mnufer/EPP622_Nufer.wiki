@@ -21,11 +21,18 @@ cd SF.bam
 scp mnufer@login.isaac.tennessee.edu:/lustre/isaac/proj/UTK0318/raw_data_s_invicta/\*.bam .
 ls
 ```
-Once I had directory just for these files, I created a new working directory for my analysis and symbolically linked the files into it, and concatenate files into a text file to use bcftools.
+Once I had directory just for these files, I created a new working directory for my analysis and symbolically linked the files into it, and concatenate files into a text file to use bcftools. You must also link the indexed Solenopsis reference genome file.
 ```
 cd ..
 mkdir 6_bcftools
 cd 6_bcftools
 ln -s ../SF.bam/*.bam .
 cat *.bam > bamfiles.txt
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.fai 
 ```
+To run this command in the background since it will take a while I'll be running a screen called `bcftools`
+```
+screen -S bcftools
+```
+
+The base command I was given is `bcftools mpileup -f reference.fa alignments.bam | bcftools call -mv -Ob -o calls.bcf`, however I'll need to make alterations to this. For my `reference.fa` I'll be using my indexed solenopsis genome file `solenopsis_invicta_genome.fa.gz.fai` after that and before the alignments file I will need to to use the `-b` flag to indicate my alignments are in list file format. Then I will use my `bamfiles.txt` file as the input alignment file. The flag `-Ob` will need to be changed to `-Ov` to indicate I want a .vcf outfile, and `calls.bcf` will be changed to `calls.vcf` to indicate a .vcf file output.
