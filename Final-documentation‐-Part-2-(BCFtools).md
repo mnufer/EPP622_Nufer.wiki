@@ -27,9 +27,18 @@ cd ..
 mkdir 6_bcftools
 cd 6_bcftools
 ln -s ../SF.bam/*.bam .
-cat *.bam > bamfiles.txt
-ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz
-ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.fai 
+```
+We must create one text file of all the bam files in order to run the bcf tools command:
+```
+for i in *.bam;
+do
+echo "$i" >> sortedbam.txt
+done
+```
+Now we have to symbolically link the reference genome, however the bcftools code strictly needs fasta files to be labeled as ".fasta" it will not accept ".fa" so when we move them we want to rename them:
+```
+ln -s ../../raw_data/genome/solenopsis_invicta_genome.fa.fai solenopsis_invicta_genome.fasta.fai
+ln -s ../../raw_data/genome/solenopsis_invicta_genome.fa solenopsis_invicta_genome.fasta
 ```
 To run this command in the background since it will take a while I'll be running a screen called `bcftools`
 ```
@@ -40,4 +49,9 @@ The base command I was given is
 ```
 bcftools mpileup -f reference.fa alignments.bam | bcftools call -mv -Ob -o calls.bcf
 ```
-However I'll need to make alterations to this. For my `reference.fa` I'll be using my indexed solenopsis genome file `solenopsis_invicta_genome.fa.gz.fai` after that and before the alignments file I will need to to use the `-b` flag to indicate my alignments are in list file format. Then I will use my `bamfiles.txt` file as the input alignment file. The flag `-Ob` will need to be changed to `-Ov` to indicate I want a .vcf outfile, and `calls.bcf` will be changed to `calls.vcf` to indicate a .vcf file output.
+However I'll need to make alterations to this. For my `reference.fa` I'll be using my indexed solenopsis genome file `solenopsis_invicta_genome.fasta` after that and before the alignments file I will need to to use the `-b` flag to indicate my alignments are in list file format. Then I will use my `sortedbam.txt` file as the input alignment file. The flag `-Ob` will need to be changed to `-Ov` to indicate I want a .vcf outfile, and `calls.bcf` will be changed to `calls.vcf` to indicate a .vcf file output.
+
+I used the code:
+```
+bcftools mpileup -Ou --threads 48 -f solenopsis_invicta_genome.fasta -b sortedbam.txt | bcftools call -mv -Ov --threads 48 -o AntsBCF.vcf
+```
