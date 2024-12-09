@@ -55,3 +55,28 @@ I used the code:
 ```
 bcftools mpileup -Ou --threads 48 -f solenopsis_invicta_genome.fasta -b sortedbam.txt | bcftools call -mv -Ov --threads 48 -o AntsBCF.vcf
 ```
+Next I will run stats for the raw reads, and use 'less' to see the total number of SNPs and Indels:
+```
+bcftools stats AntsBCF.vcf > AntsBCF.stats.txt
+less AntsBCF.stats.txt
+```
+I saw a total of 1456578 SNPs and 87755 Indels.
+
+Next I will filter for a quality score great then (or equal to) 20:
+```
+bcftools filter -i '%QUAL>=20' AntsBCF.vcf > AntsBCFQ20.vcf
+bcftools stats AntsBCFQ20.vcf > AntsBCFQ20.stats.txt
+less AntsBCFQ20.stats.txt
+```
+Here I saw the filtered number of SNPs, 964626, and Indels, 73620.
+
+Next I will filter for a read depth greater or equal to 5:
+```
+bcftools filter -i '%MIN(DP)>=5' AntsBCFQ20.vcf > AntsBCFDP5.vcf
+bcftools stats AntsBCFDP5.vcf > AntsBCFDP5.stats.txt
+less AntsBCFDP5.stats.txt
+```
+Here I saw the filtered number of SNPs, 709476, and Indels 54567
+
+Next I will filter to remove SNPs with any missing genotypes
+
