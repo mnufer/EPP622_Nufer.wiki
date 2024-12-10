@@ -8,9 +8,11 @@ rm ~/miniconda3/miniconda.sh
 (then logout and log back in)
 
 source ~/miniconda3/bin/activate
-conda create -n bcftools
+conda create -n bcftools bioconda::bcftools
 conda activate bcftools
 conda install bioconda::bcftools
+conda install bioconda::samtools
+conda install anaconda::libopenblas
 ```
 It should display that you are in the `(bcftools)` environment.
 
@@ -49,7 +51,7 @@ The base command I was given is
 ```
 bcftools mpileup -f reference.fa alignments.bam | bcftools call -mv -Ob -o calls.bcf
 ```
-However I'll need to make alterations to this. For my `reference.fa` I'll be using my indexed solenopsis genome file `solenopsis_invicta_genome.fasta` after that and before the alignments file I will need to to use the `-b` flag to indicate my alignments are in list file format. Then I will use my `sortedbam.txt` file as the input alignment file. The flag `-Ob` will need to be changed to `-Ov` to indicate I want a .vcf outfile, and `calls.bcf` will be changed to `calls.vcf` to indicate a .vcf file output.
+However I'll need to make alterations to this. For my `reference.fa` I'll be using my indexed solenopsis genome file `solenopsis_invicta_genome.fasta` after that and before the alignments file I will need to to use the `-b` flag to indicate my alignments are in list file format. Then I will use my `sortedbam.txt` file as the input alignment file. The flag `-Ob` will need to be changed to `-Ov` to indicate I want a .vcf outfile, and `calls.bcf` will be changed to `AntsBCF.vcf` to indicate a .vcf file output.
 
 I used the code:
 ```
