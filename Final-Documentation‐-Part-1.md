@@ -190,24 +190,4 @@ done
 
 bash US.bcf.sh
 ```
-Now make a gvcf file:
-```
-for file in US*sorted.RG.bam
-do
-
-basename=$(echo "$file" | sed 's/_sorted.RG.bam$//')
-
-  /pickett_shared/software/gatk-4.2.6.1/gatk \
-        --java-options "-Xmx4G" \
-        HaplotypeCaller \
-        -R solenopsis_invicta_genome.fa.gz \
-        -I "$file" \
-        -O "${basename}.g.vcf" \
-        -ERC GVCF
-done
-```
-Next make a new directory to combine the files:
-```
-cd ..
-mkdir 5_gatk_combine
-cd 5_gatk_combine
+### This is where I got to in my original section of the project and realized I had run haplotype caller just on one chromosome. In part 2 I was given the sorted_filtered.bam files that had been run against the full chromosome. The rest of the project continues on the "Final Documentation Part 2" tab.
