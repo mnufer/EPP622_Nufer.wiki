@@ -64,19 +64,35 @@ I saw a total of 1456578 SNPs and 87755 Indels.
 
 Next I will filter for a quality score great then (or equal to) 20:
 ```
-bcftools filter -i '%QUAL>=20' AntsBCF.vcf > AntsBCFQ20.vcf
-bcftools stats AntsBCFQ20.vcf > AntsBCFQ20.stats.txt
-less AntsBCFQ20.stats.txt
+bcftools filter -i '%QUAL>=20' AntsBCF.vcf > AntsBCF_Q20.vcf
+bcftools stats AntsBCF_Q20.vcf > AntsBCF_Q20.stats.txt
+less AntsBCF_Q20.stats.txt
 ```
 Here I saw the filtered number of SNPs, 964626, and Indels, 73620.
 
 Next I will filter for a read depth greater or equal to 5:
 ```
-bcftools filter -i '%MIN(DP)>=5' AntsBCFQ20.vcf > AntsBCFDP5.vcf
-bcftools stats AntsBCFDP5.vcf > AntsBCFDP5.stats.txt
-less AntsBCFDP5.stats.txt
+bcftools filter -i '%MIN(DP)>=5' AntsBCF_Q20.vcf > AntsBCF_Q20_DP5.vcf
+bcftools stats AntsBCF_Q20_DP5.vcf > AntsBCF_Q20_DP5.stats.txt
+less AntsBCF_Q20_DP5.stats.txt
 ```
 Here I saw the filtered number of SNPs, 709476, and Indels 54567
 
-Next I will filter to remove SNPs with any missing genotypes
+Next I will filter to remove SNPs with any a minor allele frequency of 0.05:
+```
+bcftools view -q 0.05:minor AntsBCF_Q20_DP5.vcf -o AntsBCF_Q20_DP5_MAF05.vcf
+bcftools stats AntsBCF_Q20_DP5_MAF05.vcf > AntsBCF_Q20_DP5_MAF05.stats.txt
+less AntsBCF_Q20_DP5_MAF05.stats.txt
+``` 
+Here I saw the filtered number of SNPs, 332022, and Indels 32149
+
+Finally I filtered to remove 10% missing genotypes:
+```
+bcftools view -i 'F_MISSING<0.1' AntsBCF_Q20_DP5_MAF05.vcf > AntsBCF_Q20_DP5_MAF05_MISSING10.vcf
+bcftools stats AntsBCF_Q20_DP5_MAF05_MISSING10.vcf > AntsBCF_Q20_DP5_MAF05_MISSING10.stats.txt
+less AntsBCF_Q20_DP5_MAF05_MISSING10.stats.txt
+```
+Here I saw our final filtered numbers, 39531 SNPs and 5573 indels
+
+Note: In the folder there are also files filters for 5% missing genome and 1% missing genome labeles `_MISSING5` and `_MISSING1`
 
